@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Tax Authority Dashboard</h2>
+<div class="card">
+  <h3>Reports</h3>
+  <p>Total Sales Recorded: {{ total_sales }}</p>
+  <p>Total Revenue: ${{ "%.2f"|format(total_revenue) }}</p>
+  <p>Tax Rate: {{ tax_rate * 100 }}%</p>
+  <p>Tax Due: ${{ "%.2f"|format(tax_due) }}</p>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Cashier</th>
+        <th>Sale Date</th>
+        <th>Reported At</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sales %}
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.product.name if s.product else 'Unknown' }}</td>
+        <td>{{ s.quantity_sold }}</td>
+        <td>{{ s.cashier }}</td>
+        <td>{{ s.sale_date.strftime("%Y-%m-%d") if s.sale_date else 'N/A' }}</td>
+        <td>{{ s.timestamp.strftime("%Y-%m-%d %H:%M:%S") if s.timestamp else 'N/A' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No sales recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

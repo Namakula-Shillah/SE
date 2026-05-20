@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Supplier Dashboard</h2>
+
+<div class="card">
+  <h3>Record Supply Delivery</h3>
+  <form method="POST" action="/supplier_record_supply">
+    <div>
+      <label for="name">Product Name:</label>
+      <input type="text" id="name" name="name" required>
+    </div>
+    <div>
+      <label for="category">Category:</label>
+      <input type="text" id="category" name="category" required>
+    </div>
+    <div>
+      <label for="quantity_supplied">Quantity Supplied:</label>
+      <input type="number" id="quantity_supplied" name="quantity_supplied" min="1" required>
+    </div>
+    <div>
+      <label for="cost">Unit Cost:</label>
+      <input type="number" step="0.01" id="cost" name="cost" required>
+    </div>
+    <div>
+      <label for="delivery_date">Delivery Date:</label>
+      <input type="date" id="delivery_date" name="delivery_date">
+    </div>
+    <button type="submit">Save Supply</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Low Stock Alerts</h3>
+  <ul>
+    {% for p in low_stock %}
+    <li>{{ p.name }} is low ({{ p.quantity }} left)</li>
+    {% else %}
+    <li>No low stock items at the moment.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card">
+  <h3>Current Inventory</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Last Restock</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category }}</td>
+        <td>${{ "%.2f"|format(p.price) }}</td>
+        <td>{{ p.quantity }}</td>
+        <td>{{ p.purchase_date.strftime("%Y-%m-%d") if p.purchase_date else "N/A" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Supply History</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Product</th>
+        <th>Category</th>
+        <th>Quantity</th>
+        <th>Cost</th>
+        <th>Delivery Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for supply in supplies %}
+      <tr>
+        <td>{{ supply.id }}</td>
+        <td>{{ supply.product_name }}</td>
+        <td>{{ supply.category }}</td>
+        <td>{{ supply.quantity_supplied }}</td>
+        <td>${{ "%.2f"|format(supply.cost) }}</td>
+        <td>{{ supply.delivery_date.strftime("%Y-%m-%d") if supply.delivery_date else "N/A" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No supplies recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

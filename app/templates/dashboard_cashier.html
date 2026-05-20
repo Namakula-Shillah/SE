@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Cashier Dashboard</h2>
+<div class="card">
+  <h3>Record Sale</h3>
+  <form method="POST" action="/cashier_record_sale">
+    <div>
+      <label for="product_id">Product:</label>
+      <select id="product_id" name="product_id" required>
+        <option value="">-- Select Product --</option>
+        {% for p in products %}
+        <option value="{{ p.id }}">{{ p.name }} (Stock: {{ p.quantity }}) - ${{ "%.2f"|format(p.price) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="quantity">Quantity Sold:</label>
+      <input type="number" id="quantity" name="quantity_sold" required>
+    </div>
+    <div>
+      <label for="sale_date">Sale Date:</label>
+      <input type="date" id="sale_date" name="sale_date" required>
+    </div>
+    <button type="submit">Record Sale</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Today's Sales</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Sale Date</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sales %}
+      <tr>
+        <td>{{ s.product.name }}</td>
+        <td>{{ s.quantity_sold }}</td>
+        <td>{{ s.sale_date.strftime("%Y-%m-%d") }}</td>
+        <td>${{ "%.2f"|format(s.product.price * s.quantity_sold) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

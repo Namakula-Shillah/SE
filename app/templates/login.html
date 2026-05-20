@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: rgba(120, 120, 120, 0.2);
+        }
+        .login-card {
+            background: rgba(120, 120, 120, 0.15);
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-card h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+        .login-card form {
+            display: flex;
+            flex-direction: column;
+        }
+        .login-card label {
+            color: #555;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        .login-card input {
+            padding: 0.75rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid rgba(120, 120, 120, 0.4);
+            border-radius: 5px;
+            font-size: 1rem;
+            background: rgba(120, 120, 120, 0.1);
+            transition: border-color 0.3s ease;
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: rgba(120, 120, 120, 0.6);
+            box-shadow: 0 0 5px rgba(120, 120, 120, 0.3);
+        }
+        .login-card button {
+            padding: 0.75rem;
+            background: rgba(120, 120, 120, 0.5);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .login-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(120, 120, 120, 0.3);
+            background: rgba(120, 120, 120, 0.7);
+        }
+        .login-card .button-row {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .login-card .role-button {
+            flex: 1 1 calc(50% - 0.75rem);
+            padding: 0.75rem;
+            border-radius: 5px;
+            border: 2px solid rgba(120, 120, 120, 0.4);
+            background: rgba(120, 120, 120, 0.2);
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+        .login-card .role-button.selected,
+        .login-card .role-button:hover {
+            background: rgba(120, 120, 120, 0.5);
+            color: #111;
+        }
+        .login-card .password-group {
+            display: none;
+            flex-direction: column;
+        }
+        .login-card .password-group.active {
+            display: flex;
+        }
+        .login-card .selected-role {
+            margin-bottom: 1rem;
+            color: #444;
+            font-weight: 600;
+        }
+        .login-card .alert {
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <h1>Login</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <form method="POST" action="/login" id="loginForm">
+                <div class="button-row">
+                    <button type="button" class="role-button" data-role="admin">Admin</button>
+                    <button type="button" class="role-button" data-role="cashier">Cashier</button>
+                    <button type="button" class="role-button" data-role="supplier">Supplier</button>
+                    <button type="button" class="role-button" data-role="tax">Tax</button>
+                </div>
+                <div class="selected-role" id="selectedRoleText">Select who is logging in.</div>
+                <input type="hidden" id="username" name="username">
+                <div class="password-group" id="passwordGroup">
+                    <label for="password">PASSWORD</label>
+                    <input type="password" id="password" name="password" required>
+                    <button type="submit">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        const roleButtons = document.querySelectorAll('.role-button');
+        const usernameInput = document.getElementById('username');
+        const passwordGroup = document.getElementById('passwordGroup');
+        const selectedRoleText = document.getElementById('selectedRoleText');
+
+        roleButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                roleButtons.forEach(btn => btn.classList.remove('selected'));
+                button.classList.add('selected');
+                const role = button.getAttribute('data-role');
+                usernameInput.value = role;
+                passwordGroup.classList.add('active');
+                selectedRoleText.textContent = `Logging in as ${role.charAt(0).toUpperCase() + role.slice(1)}.`;
+                document.getElementById('password').focus();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }} - Market System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-container">
+      <h1 class="navbar-brand">Market System</h1>
+      <nav class="navbar-menu">
+        {% if session.get('user') == 'admin' %}
+          <a href="/owner" class="nav-link">Dashboard</a>
+        {% elif session.get('user') == 'cashier' %}
+          <a href="/cashier" class="nav-link">Dashboard</a>
+        {% elif session.get('user') == 'tax' %}
+          <a href="/reports" class="nav-link">Dashboard</a>
+        {% elif session.get('user') == 'supplier' %}
+          <a href="/supplier" class="nav-link">Dashboard</a>
+        {% endif %}
+        {% if session.get('user') %}
+          <span class="nav-user">{{ session.get('user').capitalize() }}</span>
+          <a href="/logout" class="nav-link logout-btn">Logout</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  
+  <footer class="footer">
+    <p>&copy; 2026 Local Market Inventory & Sales Management System</p>
+  </footer>
+</body>
+</html>
